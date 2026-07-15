@@ -43,7 +43,9 @@ import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
@@ -64,6 +66,12 @@ public final class NetherPathfinderContext implements IElytraPathFinder {
         }
     }
     private static final BlockState AIR_BLOCK_STATE = Blocks.AIR.defaultBlockState();
+    private static final AtomicInteger THREAD_ID = new AtomicInteger();
+    private static final ThreadFactory THREAD_FACTORY = runnable -> {
+        Thread thread = new Thread(runnable, "Null Baritone Nether Pathfinder " + THREAD_ID.incrementAndGet());
+        thread.setDaemon(true);
+        return thread;
+    };
     // This lock must be held while there are active pointers to chunks in java,
     // but we just hold it for the entire tick so we don't have to think much about it.
     public final ReentrantReadWriteLock rwl = new ReentrantReadWriteLock();
@@ -75,9 +83,9 @@ public final class NetherPathfinderContext implements IElytraPathFinder {
     final long context;
     private final long seed;
     // write locked operations
-    private final ExecutorService writeExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService writeExecutor = Executors.newSingleThreadExecutor(THREAD_FACTORY);
     // operations that don't make changes to the chunk cache. could use multiple threads but i'm not sure if it would cause problems.
-    private final ExecutorService readExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService readExecutor = Executors.newSingleThreadExecutor(THREAD_FACTORY);
     private final ResourceKey<Level> dimension;
     final int minY;
     private final BlockStateOctreeInterface boi;
@@ -266,14 +274,17 @@ public final class NetherPathfinderContext implements IElytraPathFinder {
         this.readExecutor.shutdownNow();
         this.writeExecutor.shutdownNow();
 
+        boolean terminated = false;
         try {
-            while (!this.readExecutor.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS)) {}
-            while (!this.writeExecutor.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS)) {}
+            terminated = this.readExecutor.awaitTermination(2L, TimeUnit.SECONDS)
+                    && this.writeExecutor.awaitTermination(2L, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
-            e.printStackTrace();
+            Thread.currentThread().interrupt();
         }
 
-        NetherPathfinder.freeContext(this.context);
+        if (terminated) {
+            NetherPathfinder.freeContext(this.context);
+        }
     }
 
     public long getSeed() {

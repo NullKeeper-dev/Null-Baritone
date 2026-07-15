@@ -131,7 +131,11 @@ public final class ElytraBehavior implements Helper {
         this.process = process;
         this.destination = new BetterBlockPos(destination);
         this.appendDestination = appendDestination;
-        this.solverExecutor = Executors.newSingleThreadExecutor();
+        this.solverExecutor = Executors.newSingleThreadExecutor(runnable -> {
+            Thread thread = new Thread(runnable, "Null Baritone Elytra Solver");
+            thread.setDaemon(true);
+            return thread;
+        });
         this.nextTickBoostCounter = new int[2];
 
         this.npfContext = npf;
@@ -499,11 +503,11 @@ public final class ElytraBehavior implements Helper {
         if (this.solver != null) {
             this.solver.cancel(true);
         }
-        this.solverExecutor.shutdown();
+        this.solverExecutor.shutdownNow();
         try {
-            while (!this.solverExecutor.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS)) {}
+            this.solverExecutor.awaitTermination(2L, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
-            e.printStackTrace();
+            Thread.currentThread().interrupt();
         }
     }
 

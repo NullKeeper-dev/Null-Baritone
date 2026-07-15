@@ -71,7 +71,22 @@ public final class BaritoneProvider implements IBaritoneProvider {
 
     @Override
     public synchronized boolean destroyBaritone(IBaritone baritone) {
-        return baritone != this.getPrimaryBaritone() && this.all.remove(baritone);
+        if (baritone == this.getPrimaryBaritone() || !this.all.remove(baritone)) {
+            return false;
+        }
+        if (baritone instanceof Baritone) {
+            ((Baritone) baritone).shutdown();
+        }
+        return true;
+    }
+
+    public synchronized void shutdown() {
+        for (IBaritone baritone : this.all) {
+            if (baritone instanceof Baritone) {
+                ((Baritone) baritone).shutdown();
+            }
+        }
+        Baritone.shutdownExecutor();
     }
 
     @Override

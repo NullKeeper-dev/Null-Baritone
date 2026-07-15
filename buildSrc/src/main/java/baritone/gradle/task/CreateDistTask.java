@@ -44,10 +44,8 @@ public class CreateDistTask extends BaritoneGradleTask {
         super.doFirst();
         super.verifyArtifacts();
 
-        // Define the distribution file paths
-        Path api = getRootRelativeFile("dist/" + getFileName(artifactApiPath));
+        // Define the distribution file path
         Path standalone = getRootRelativeFile("dist/" + getFileName(artifactStandalonePath));
-        Path unoptimized = getRootRelativeFile("dist/" + getFileName(artifactUnoptimizedPath));
 
         // NIO will not automatically create directories
         Path dir = getRootRelativeFile("dist/");
@@ -55,11 +53,14 @@ public class CreateDistTask extends BaritoneGradleTask {
             Files.createDirectory(dir);
         }
 
-        // Copy build jars to dist/
-        // TODO: dont copy files that dont exist
-        Files.copy(this.artifactApiPath, api, REPLACE_EXISTING);
+        try (var files = Files.list(dir)) {
+            for (Path file : files.filter(path -> path.getFileName().toString().endsWith(".jar")).collect(Collectors.toList())) {
+                Files.delete(file);
+            }
+        }
+
+        // Copy the normal user-facing jar to dist/
         Files.copy(this.artifactStandalonePath, standalone, REPLACE_EXISTING);
-        Files.copy(this.artifactUnoptimizedPath, unoptimized, REPLACE_EXISTING);
 
         // Calculate all checksums and format them like "shasum"
         List<String> shasum = Files.list(getRootRelativeFile("dist/"))

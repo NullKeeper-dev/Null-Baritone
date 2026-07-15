@@ -359,6 +359,28 @@ public class ElytraProcess extends BaritoneProcessHelper implements IBaritonePro
         }
     }
 
+    public void shutdown() {
+        this.state = State.START_FLYING;
+        this.goingToLandingSpot = false;
+        this.landingSpot = null;
+        this.landingSearchState = null;
+        this.reachedGoal = false;
+        this.goal = null;
+
+        ElytraBehavior behavior = this.behavior;
+        this.behavior = null;
+        if (behavior != null) {
+            behavior.destroy();
+        }
+
+        NetherPathfinderContext npf = this.npfContext;
+        this.npfContext = null;
+        if (npf != null) {
+            npf.destroy();
+            npfSema.release();
+        }
+    }
+
     @Override
     public double priority() {
         return 0; // higher priority than CustomGoalProcess

@@ -45,8 +45,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.concurrent.SynchronousQueue;
+import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 
 /**
@@ -58,7 +60,13 @@ public class Baritone implements IBaritone {
     private static final ThreadPoolExecutor threadPool;
 
     static {
-        threadPool = new ThreadPoolExecutor(4, Integer.MAX_VALUE, 60L, TimeUnit.SECONDS, new SynchronousQueue<>());
+        AtomicInteger threadId = new AtomicInteger();
+        ThreadFactory threadFactory = runnable -> {
+            Thread thread = new Thread(runnable, "Null Baritone Worker " + threadId.incrementAndGet());
+            thread.setDaemon(true);
+            return thread;
+        };
+        threadPool = new ThreadPoolExecutor(4, Integer.MAX_VALUE, 60L, TimeUnit.SECONDS, new SynchronousQueue<>(), threadFactory);
     }
 
     private final Minecraft mc;
@@ -242,16 +250,28 @@ public class Baritone implements IBaritone {
 
     @Override
     public void openClick() {
-        new Thread(() -> {
+        Thread thread = new Thread(() -> {
             try {
                 Thread.sleep(100);
                 mc.execute(() -> mc.setScreenAndShow(new GuiClick()));
             } catch (Exception ignored) {}
-        }).start();
+        }, "Null Baritone Click Scheduler");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     public Path getDirectory() {
         return this.directory;
+    }
+
+    public void shutdown() {
+        if (this.elytraProcess instanceof ElytraProcess) {
+            ((ElytraProcess) this.elytraProcess).shutdown();
+        }
+        this.pathingBehavior.forceCancel();
+        this.pathingControlManager.cancelEverything();
+        this.inputOverrideHandler.clearAllKeys();
+        this.inputOverrideHandler.getBlockBreakHelper().stopBreakingBlock();
     }
 
     public static Settings settings() {
@@ -260,5 +280,9 @@ public class Baritone implements IBaritone {
 
     public static Executor getExecutor() {
         return threadPool;
+    }
+
+    public static void shutdownExecutor() {
+        threadPool.shutdownNow();
     }
 }

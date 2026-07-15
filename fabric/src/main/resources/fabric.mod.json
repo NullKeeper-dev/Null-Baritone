@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "id": "baritone",
+  "id": "null-baritone",
   "version": "${version}",
 
-  "name": "Baritone",
-  "description": "Google Maps for Blockgame",
+  "name": "Null Baritone",
+  "description": "NullKeeper-dev's Fabric-focused Baritone port for Minecraft 26.x",
   "authors": [
-    "leijurv", "Brady"
+    "NullKeeper-dev"
   ],
   "contact": {
-    "homepage": "https://github.com/cabaletta/baritone",
-    "sources": "https://github.com/cabaletta/baritone",
-    "issues": "https://github.com/cabaletta/baritone/issues"
+    "homepage": "https://github.com/NullKeeper-dev",
+    "sources": "https://github.com/NullKeeper-dev/Null-Baritone",
+    "issues": "https://github.com/NullKeeper-dev/Null-Baritone/issues"
   },
 
   "license": "LGPL-3.0",

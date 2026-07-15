@@ -17,6 +17,7 @@
 
 package baritone.launch.mixins;
 
+import baritone.BaritoneProvider;
 import baritone.api.BaritoneAPI;
 import baritone.api.IBaritone;
 import baritone.api.event.events.PlayerUpdateEvent;
@@ -24,6 +25,7 @@ import baritone.api.event.events.TickEvent;
 import baritone.api.event.events.WorldEvent;
 import baritone.api.event.events.type.EventState;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -37,8 +39,6 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.util.function.BiFunction;
 
 /**
@@ -56,6 +56,9 @@ public class MixinMinecraft {
     @Unique
     private BiFunction<EventState, TickEvent.Type, TickEvent> tickProvider;
 
+    @Unique
+    private static boolean baritoneShutdown;
+
     @Inject(
             method = "<init>",
             at = @At("RETURN")
@@ -65,11 +68,24 @@ public class MixinMinecraft {
     }
 
     @Inject(
+            method = "close",
+            at = @At("HEAD")
+    )
+    private void preClose(CallbackInfo ci) {
+        if (baritoneShutdown) {
+            return;
+        }
+        baritoneShutdown = true;
+        if (BaritoneAPI.getProvider() instanceof BaritoneProvider) {
+            ((BaritoneProvider) BaritoneAPI.getProvider()).shutdown();
+        }
+    }
+
+    @Inject(
             method = "tick",
             at = @At(
-                    value = "FIELD",
-                    opcode = Opcodes.GETFIELD,
-                    target = "net/minecraft/client/Minecraft.screen:Lnet/minecraft/client/gui/screens/Screen;",
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/Gui;screen()Lnet/minecraft/client/gui/screens/Screen;",
                     ordinal = 0,
                     shift = At.Shift.BEFORE
             ),
@@ -167,14 +183,13 @@ public class MixinMinecraft {
     @Redirect(
             method = "tick",
             at = @At(
-                    value = "FIELD",
-                    opcode = Opcodes.GETFIELD,
-                    target = "Lnet/minecraft/client/Minecraft;screen:Lnet/minecraft/client/gui/screens/Screen;"
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/Gui;screen()Lnet/minecraft/client/gui/screens/Screen;"
             ),
             slice = @Slice(
                     from = @At(
                             value = "INVOKE",
-                            target = "Lnet/minecraft/client/gui/components/DebugScreenOverlay;showDebugScreen()Z"
+                            target = "Lnet/minecraft/client/gui/Gui;overlay()Lnet/minecraft/client/gui/screens/Overlay;"
                     ),
                     to = @At(
                             value = "CONSTANT",
@@ -182,27 +197,12 @@ public class MixinMinecraft {
                     )
             )
     )
-    private Screen passEvents(Minecraft instance) {
+    private Screen passEvents(Gui instance) {
         // allow user input is only the primary baritone
         if (BaritoneAPI.getProvider().getPrimaryBaritone().getPathingBehavior().isPathing() && player != null) {
             return null;
         }
-        return currentScreen(instance);
-    }
-
-    @Unique
-    private static Screen currentScreen(Minecraft instance) {
-        try {
-            Method screen = instance.gui.getClass().getMethod("screen");
-            return (Screen) screen.invoke(instance.gui);
-        } catch (ReflectiveOperationException ignored) {
-            try {
-                Field screen = instance.getClass().getField("screen");
-                return (Screen) screen.get(instance);
-            } catch (ReflectiveOperationException e) {
-                return null;
-            }
-        }
+        return instance.screen();
     }
 
     // TODO
