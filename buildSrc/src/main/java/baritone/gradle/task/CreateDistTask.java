@@ -53,12 +53,6 @@ public class CreateDistTask extends BaritoneGradleTask {
             Files.createDirectory(dir);
         }
 
-        try (var files = Files.list(dir)) {
-            for (Path file : files.filter(path -> path.getFileName().toString().endsWith(".jar")).collect(Collectors.toList())) {
-                Files.delete(file);
-            }
-        }
-
         // Copy the normal user-facing jar to dist/
         Files.copy(this.artifactStandalonePath, standalone, REPLACE_EXISTING);
 

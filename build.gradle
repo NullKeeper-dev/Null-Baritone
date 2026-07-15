@@ -24,8 +24,9 @@ allprojects {
         archivesName = rootProject.archives_base_name
     }
 
-    println "using version number: " + rootProject.mod_version
-    version = rootProject.mod_version
+    def targetMinecraftVersion = rootProject.minecraft_version
+    println "using version number: " + rootProject.mod_version + " for Minecraft " + targetMinecraftVersion
+    version = rootProject.mod_version + "+mc" + targetMinecraftVersion
     group = rootProject.maven_group
 
     java {
@@ -72,6 +73,7 @@ allprojects {
 
     dependencies {
         compileOnly "org.spongepowered:mixin:${project.mixin_version}"
+        compileOnly "io.github.llamalad7:mixinextras-fabric:${project.mixinextras_version}"
         compileOnly "org.ow2.asm:asm:${project.asm_version}"
 
         implementation "dev.babbaj:nether-pathfinder:${project.nether_pathfinder_version}"

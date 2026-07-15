@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.19.1
+
+- Split Fabric distributions into target-specific jars for Minecraft 26.1, 26.1.1, 26.1.2, and 26.2 instead of shipping one 26.2-built jar for the full range.
+- Restrict each Fabric jar's Minecraft dependency metadata to its exact build target.
+- Update the README with the per-version jar names and target build command.
+
 ## 1.19.0
 
 - Port the Fabric build target to Minecraft 26.2.

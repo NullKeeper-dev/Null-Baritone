@@ -18,17 +18,19 @@ This build targets Fabric only.
 | 26.1.2 | Fabric Loader 0.19.3 or newer | Supported |
 | 26.2 | Fabric Loader 0.19.3 or newer | Build target |
 
-The jars in `dist/` are built against Minecraft 26.2, and their
-`fabric.mod.json` metadata explicitly allows Minecraft `26.1`, `26.1.1`,
-`26.1.2`, and `26.2`.
+Each Minecraft version gets its own jar. Use the jar whose `+mc...` suffix
+matches the Minecraft version in your Fabric profile.
 
 ## Dist Jars
 
-`dist/` contains the normal Fabric artifact for the same supported Minecraft range:
+`dist/` contains one normal Fabric artifact per supported Minecraft version:
 
 | Jar | Use |
 | --- | --- |
-| `null-baritone-standalone-fabric-1.19.0.jar` | Normal user-facing jar. Put this in your `mods` folder. |
+| `null-baritone-standalone-fabric-1.19.1+mc26.1.jar` | Use only on Minecraft 26.1. |
+| `null-baritone-standalone-fabric-1.19.1+mc26.1.1.jar` | Use only on Minecraft 26.1.1. |
+| `null-baritone-standalone-fabric-1.19.1+mc26.1.2.jar` | Use only on Minecraft 26.1.2. |
+| `null-baritone-standalone-fabric-1.19.1+mc26.2.jar` | Use only on Minecraft 26.2. |
 
 ## Troubleshooting
 
@@ -64,8 +66,16 @@ Use the Gradle wrapper:
 .\gradlew.bat build
 ```
 
-Successful builds copy the distributable jars into `dist/` and update
-`dist/checksums.txt`.
+By default, this builds the `minecraft_version` from `gradle.properties`.
+To build a specific supported target, override it:
+
+```powershell
+.\gradlew.bat clean build "-Pminecraft_version=26.1.1"
+```
+
+Build each supported target to refresh all distributable jars in `dist/`.
+Successful builds copy the target jar into `dist/` and update
+`dist/checksums.txt` with every jar currently in that folder.
 
 ## Credits
 
