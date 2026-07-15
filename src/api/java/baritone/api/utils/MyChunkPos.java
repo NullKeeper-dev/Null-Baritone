@@ -30,6 +30,14 @@ public class MyChunkPos {
     @SerializedName("z")
     public int z;
 
+    public int x() {
+        return this.x;
+    }
+
+    public int z() {
+        return this.z;
+    }
+
     @Override
     public String toString() {
         return x + ", " + z;

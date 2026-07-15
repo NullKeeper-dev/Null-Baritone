@@ -22,8 +22,9 @@ import baritone.api.utils.NotificationHelper;
 import baritone.api.utils.SettingsUtil;
 import baritone.api.utils.TypeUtils;
 import baritone.api.utils.gui.BaritoneToast;
-import net.minecraft.client.GuiMessageTag;
+import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.core.Vec3i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -41,6 +42,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.List;
@@ -1281,11 +1283,28 @@ public final class Settings {
     public final Setting<Consumer<Component>> logger = new Setting<>((msg) -> {
         try {
             final GuiMessageTag tag = useMessageTag.value ? Helper.MESSAGE_TAG : null;
-            Minecraft.getInstance().gui.getChat().addMessage(msg, null, tag);
+            final ChatComponent chat = getChatComponent();
+            if (tag != null) {
+                chat.addPlayerMessage(msg, null, tag);
+            } else {
+                chat.addClientSystemMessage(msg);
+            }
         } catch (Throwable t) {
             LOGGER.warn("Failed to log message to chat: " + msg.getString(), t);
         }
     });
+
+    private static ChatComponent getChatComponent() throws ReflectiveOperationException {
+        Object gui = Minecraft.getInstance().gui;
+        try {
+            Method getChat = gui.getClass().getMethod("getChat");
+            return (ChatComponent) getChat.invoke(gui);
+        } catch (NoSuchMethodException ignored) {
+            Object hud = gui.getClass().getField("hud").get(gui);
+            Method getChat = hud.getClass().getMethod("getChat");
+            return (ChatComponent) getChat.invoke(hud);
+        }
+    }
 
     /**
      * The function that is called when Baritone will send a desktop notification. This function can be added to

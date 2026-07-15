@@ -56,7 +56,7 @@ public final class NetherPath extends AbstractList<BetterBlockPos> {
 
     public Vec3 getVec(int index) {
         final BetterBlockPos pos = this.get(index);
-        return new Vec3(pos.x, pos.y, pos.z);
+        return new Vec3(pos.x(), pos.y, pos.z());
     }
 
     public static NetherPath emptyPath() {

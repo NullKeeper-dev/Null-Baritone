@@ -710,7 +710,7 @@ public final class BuilderProcess extends BaritoneProcessHelper implements IBuil
         incorrectPositions.forEach(pos -> {
             BlockState state = bcc.bsi.get0(pos);
             if (state.getBlock() instanceof AirBlock) {
-                BlockState desired = bcc.getSchematic(pos.x, pos.y, pos.z, state);
+                BlockState desired = bcc.getSchematic(pos.x(), pos.y, pos.z(), state);
                 if (desired == null) {
                     outOfBounds.add(pos);
                 } else if (containsBlockState(approxPlaceable, desired)) {
@@ -1037,8 +1037,8 @@ public final class BuilderProcess extends BaritoneProcessHelper implements IBuil
         if (!ignoreDirection && ignoredProps.isEmpty()) {
             return first.equals(second); // early return if no properties are being ignored
         }
-        Map<Property<?>, Comparable<?>> map1 = first.getValues();
-        Map<Property<?>, Comparable<?>> map2 = second.getValues();
+        Map<Property<?>, Comparable<?>> map1 = first.getValues().collect(Collectors.toMap(Property.Value::property, Property.Value::value));
+        Map<Property<?>, Comparable<?>> map2 = second.getValues().collect(Collectors.toMap(Property.Value::property, Property.Value::value));
         for (Property<?> prop : map1.keySet()) {
             if (map1.get(prop) != map2.get(prop)
                     && !(ignoreDirection && ORIENTATION_PROPS.contains(prop))

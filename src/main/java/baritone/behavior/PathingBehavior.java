@@ -436,7 +436,7 @@ public final class PathingBehavior extends Behavior implements IPathingBehavior,
                         closest.add(new BetterBlockPos(feet.x + dx, feet.y, feet.z + dz));
                     }
                 }
-                closest.sort(Comparator.comparingDouble(pos -> ((pos.x + 0.5D) - playerX) * ((pos.x + 0.5D) - playerX) + ((pos.z + 0.5D) - playerZ) * ((pos.z + 0.5D) - playerZ)));
+                closest.sort(Comparator.comparingDouble(pos -> ((pos.x() + 0.5D) - playerX) * ((pos.x() + 0.5D) - playerX) + ((pos.z() + 0.5D) - playerZ) * ((pos.z() + 0.5D) - playerZ)));
                 for (int i = 0; i < 4; i++) {
                     BetterBlockPos possibleSupport = closest.get(i);
                     double xDist = Math.abs((possibleSupport.x + 0.5D) - playerX);

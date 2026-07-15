@@ -22,6 +22,8 @@ import baritone.utils.pathing.PathingBlockType;
 import com.google.common.collect.ImmutableSet;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -50,22 +52,22 @@ public final class CachedChunk {
             Blocks.SPAWNER,
             Blocks.BARRIER,
             Blocks.OBSERVER,
-            Blocks.WHITE_SHULKER_BOX,
-            Blocks.ORANGE_SHULKER_BOX,
-            Blocks.MAGENTA_SHULKER_BOX,
-            Blocks.LIGHT_BLUE_SHULKER_BOX,
-            Blocks.YELLOW_SHULKER_BOX,
-            Blocks.LIME_SHULKER_BOX,
-            Blocks.PINK_SHULKER_BOX,
-            Blocks.GRAY_SHULKER_BOX,
-            Blocks.LIGHT_GRAY_SHULKER_BOX,
-            Blocks.CYAN_SHULKER_BOX,
-            Blocks.PURPLE_SHULKER_BOX,
-            Blocks.BLUE_SHULKER_BOX,
-            Blocks.BROWN_SHULKER_BOX,
-            Blocks.GREEN_SHULKER_BOX,
-            Blocks.RED_SHULKER_BOX,
-            Blocks.BLACK_SHULKER_BOX,
+            block("white_shulker_box"),
+            block("orange_shulker_box"),
+            block("magenta_shulker_box"),
+            block("light_blue_shulker_box"),
+            block("yellow_shulker_box"),
+            block("lime_shulker_box"),
+            block("pink_shulker_box"),
+            block("gray_shulker_box"),
+            block("light_gray_shulker_box"),
+            block("cyan_shulker_box"),
+            block("purple_shulker_box"),
+            block("blue_shulker_box"),
+            block("brown_shulker_box"),
+            block("green_shulker_box"),
+            block("red_shulker_box"),
+            block("black_shulker_box"),
             Blocks.NETHER_PORTAL,
             Blocks.HOPPER,
             Blocks.BEACON,
@@ -87,22 +89,22 @@ public final class CachedChunk {
             Blocks.WITHER_SKELETON_WALL_SKULL,
             Blocks.ENCHANTING_TABLE,
             Blocks.ANVIL,
-            Blocks.WHITE_BED,
-            Blocks.ORANGE_BED,
-            Blocks.MAGENTA_BED,
-            Blocks.LIGHT_BLUE_BED,
-            Blocks.YELLOW_BED,
-            Blocks.LIME_BED,
-            Blocks.PINK_BED,
-            Blocks.GRAY_BED,
-            Blocks.LIGHT_GRAY_BED,
-            Blocks.CYAN_BED,
-            Blocks.PURPLE_BED,
-            Blocks.BLUE_BED,
-            Blocks.BROWN_BED,
-            Blocks.GREEN_BED,
-            Blocks.RED_BED,
-            Blocks.BLACK_BED,
+            block("white_bed"),
+            block("orange_bed"),
+            block("magenta_bed"),
+            block("light_blue_bed"),
+            block("yellow_bed"),
+            block("lime_bed"),
+            block("pink_bed"),
+            block("gray_bed"),
+            block("light_gray_bed"),
+            block("cyan_bed"),
+            block("purple_bed"),
+            block("blue_bed"),
+            block("brown_bed"),
+            block("green_bed"),
+            block("red_bed"),
+            block("black_bed"),
             Blocks.DRAGON_EGG,
             Blocks.JUKEBOX,
             Blocks.END_GATEWAY,
@@ -111,6 +113,10 @@ public final class CachedChunk {
             Blocks.LADDER,
             Blocks.VINE
     );
+
+    private static Block block(String path) {
+        return BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(path));
+    }
 
     public final int height;
 

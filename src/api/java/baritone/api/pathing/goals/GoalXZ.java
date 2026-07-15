@@ -48,8 +48,8 @@ public class GoalXZ implements Goal {
     }
 
     public GoalXZ(BetterBlockPos pos) {
-        this.x = pos.x;
-        this.z = pos.z;
+        this.x = pos.x();
+        this.z = pos.z();
     }
 
     @Override

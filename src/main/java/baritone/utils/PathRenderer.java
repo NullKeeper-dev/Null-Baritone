@@ -28,6 +28,8 @@ import baritone.pathing.path.PathExecutor;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.blockentity.BeaconRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -40,6 +42,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 import java.awt.*;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
@@ -74,8 +78,9 @@ public final class PathRenderer implements IRenderer {
         if (ctx.world() == null) {
             return;
         }
-        if (ctx.minecraft().screen instanceof GuiClick) {
-            ((GuiClick) ctx.minecraft().screen).onRender(event.getModelViewStack(), event.getProjectionMatrix());
+        Screen screen = currentScreen(ctx.minecraft());
+        if (screen instanceof GuiClick) {
+            ((GuiClick) screen).onRender(event.getModelViewStack(), event.getProjectionMatrix());
         }
 
         final float partialTicks = event.getPartialTicks();
@@ -204,6 +209,20 @@ public final class PathRenderer implements IRenderer {
                     x1 + offset - vpX, y1 + offset - vpY, z1 + offset - vpZ,
                     settings.pathRenderLineWidthPixels.value
             );
+        }
+    }
+
+    private static Screen currentScreen(Minecraft minecraft) {
+        try {
+            Method screen = minecraft.gui.getClass().getMethod("screen");
+            return (Screen) screen.invoke(minecraft.gui);
+        } catch (ReflectiveOperationException ignored) {
+            try {
+                Field screen = minecraft.getClass().getField("screen");
+                return (Screen) screen.get(minecraft);
+            } catch (ReflectiveOperationException e) {
+                return null;
+            }
         }
     }
 

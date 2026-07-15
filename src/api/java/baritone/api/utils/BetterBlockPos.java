@@ -22,6 +22,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * A better BlockPos that has fewer hash collisions (and slightly more performant offsets)
@@ -78,13 +79,29 @@ public final class BetterBlockPos extends BlockPos {
         return new BetterBlockPos(pos);
     }
 
+    public Vec3 getCenter() {
+        return Vec3.atCenterOf(this);
+    }
+
+    public int x() {
+        return this.x;
+    }
+
+    public int y() {
+        return this.y;
+    }
+
+    public int z() {
+        return this.z;
+    }
+
     @Override
     public int hashCode() {
         return (int) longHash(x, y, z);
     }
 
     public static long longHash(BetterBlockPos pos) {
-        return longHash(pos.x, pos.y, pos.z);
+        return longHash(pos.x(), pos.y, pos.z());
     }
 
     public static long longHash(int x, int y, int z) {

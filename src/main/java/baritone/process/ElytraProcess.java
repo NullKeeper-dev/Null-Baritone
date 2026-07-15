@@ -681,7 +681,7 @@ public class ElytraProcess extends BaritoneProcessHelper implements IBaritonePro
     }
 
     private boolean isChunkLoaded(BetterBlockPos pos) {
-        return ctx.world().getChunkSource().hasChunk(pos.x >> 4, pos.z >> 4);
+        return ctx.world().getChunkSource().hasChunk(pos.x() >> 4, pos.z() >> 4);
     }
 
     private final class LandingSearchState {
@@ -697,7 +697,7 @@ public class ElytraProcess extends BaritoneProcessHelper implements IBaritonePro
             this.useHeightmap = useHeightmap;
 
             final BetterBlockPos target = isChunkLoaded(dest) ? dest : origin;
-            this.queue = new PriorityQueue<>(Comparator.<BetterBlockPos>comparingInt(pos -> (pos.x - target.x) * (pos.x - target.x) + (pos.z - target.z) * (pos.z - target.z)).thenComparingInt(pos -> -pos.y));
+            this.queue = new PriorityQueue<>(Comparator.<BetterBlockPos>comparingInt(pos -> (pos.x() - target.x) * (pos.x() - target.x) + (pos.z() - target.z) * (pos.z() - target.z)).thenComparingInt(pos -> -pos.y));
             this.queue.add(target);
         }
 

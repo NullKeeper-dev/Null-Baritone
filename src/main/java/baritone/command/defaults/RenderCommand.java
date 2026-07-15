@@ -21,8 +21,11 @@ import baritone.api.IBaritone;
 import baritone.api.command.Command;
 import baritone.api.command.argument.IArgConsumer;
 import baritone.api.command.exception.CommandException;
+import baritone.api.command.exception.CommandInvalidStateException;
 import baritone.api.utils.BetterBlockPos;
+import net.minecraft.client.renderer.LevelRenderer;
 
+import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
@@ -38,15 +41,35 @@ public class RenderCommand extends Command {
         args.requireMax(0);
         BetterBlockPos origin = ctx.playerFeet();
         int renderDistance = (ctx.minecraft().options.renderDistance().get() + 1) * 16;
-        ctx.minecraft().levelRenderer.setBlocksDirty(
-                origin.x - renderDistance,
-                ctx.world().getMinY(),
-                origin.z - renderDistance,
-                origin.x + renderDistance,
-                ctx.world().getMaxY(),
-                origin.z + renderDistance
-        );
+        refreshChunks(ctx.minecraft().levelRenderer, origin, renderDistance);
         logDirect("Done");
+    }
+
+    private static void refreshChunks(LevelRenderer levelRenderer, BetterBlockPos origin, int renderDistance) throws CommandException {
+        try {
+            Method resetLevelRenderData = levelRenderer.getClass().getMethod("resetLevelRenderData");
+            resetLevelRenderData.invoke(levelRenderer);
+            return;
+        } catch (NoSuchMethodException ignored) {
+        } catch (ReflectiveOperationException e) {
+            throw new CommandInvalidStateException("Unable to refresh chunk rendering: " + e.getMessage());
+        }
+
+        try {
+            Method allChanged = levelRenderer.getClass().getMethod("allChanged");
+            allChanged.invoke(levelRenderer);
+            return;
+        } catch (NoSuchMethodException ignored) {
+        } catch (ReflectiveOperationException e) {
+            throw new CommandInvalidStateException("Unable to refresh chunk rendering: " + e.getMessage());
+        }
+
+        try {
+            Method setBlocksDirty = levelRenderer.getClass().getMethod("setBlocksDirty", int.class, int.class, int.class, int.class, int.class, int.class);
+            setBlocksDirty.invoke(levelRenderer, origin.x() - renderDistance, origin.y() - renderDistance, origin.z() - renderDistance, origin.x() + renderDistance, origin.y() + renderDistance, origin.z() + renderDistance);
+        } catch (ReflectiveOperationException e) {
+            throw new CommandInvalidStateException("Unable to refresh chunk rendering: " + e.getMessage());
+        }
     }
 
     @Override

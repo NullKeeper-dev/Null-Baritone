@@ -75,7 +75,7 @@ public class FindCommand extends Command {
     }
 
     private Component positionToComponent(BetterBlockPos pos) {
-        String positionText = String.format("%s %s %s", pos.x, pos.y, pos.z);
+        String positionText = String.format("%s %s %s", pos.x(), pos.y, pos.z());
         String command = String.format("%sgoal %s", FORCE_COMMAND_PREFIX, positionText);
         MutableComponent baseComponent = Component.literal(pos.toString());
         MutableComponent hoverComponent = Component.literal("Click to set goal to this position");

@@ -112,7 +112,7 @@ public interface MovementHelper extends ActionCosts, Helper {
     }
 
     static boolean canWalkThrough(IPlayerContext ctx, BetterBlockPos pos) {
-        return canWalkThrough(new BlockStateInterface(ctx), pos.x, pos.y, pos.z);
+        return canWalkThrough(new BlockStateInterface(ctx), pos.x(), pos.y, pos.z());
     }
 
     static boolean canWalkThrough(BlockStateInterface bsi, int x, int y, int z) {
@@ -221,7 +221,7 @@ public interface MovementHelper extends ActionCosts, Helper {
             }
 
             BlockState up = bsi.get0(x, y + 1, z);
-            if (!up.getFluidState().isEmpty() || up.getBlock() instanceof WaterlilyBlock) {
+            if (!up.getFluidState().isEmpty() || up.getBlock() instanceof LilyPadBlock) {
                 return false;
             }
             return fluidState.getType() instanceof WaterFluid;
@@ -481,7 +481,7 @@ public interface MovementHelper extends ActionCosts, Helper {
     }
 
     static boolean canWalkOn(IPlayerContext ctx, BetterBlockPos pos, BlockState state) {
-        return canWalkOn(new BlockStateInterface(ctx), pos.x, pos.y, pos.z, state);
+        return canWalkOn(new BlockStateInterface(ctx), pos.x(), pos.y, pos.z(), state);
     }
 
     static boolean canWalkOn(IPlayerContext ctx, BlockPos pos) {
@@ -489,7 +489,7 @@ public interface MovementHelper extends ActionCosts, Helper {
     }
 
     static boolean canWalkOn(IPlayerContext ctx, BetterBlockPos pos) {
-        return canWalkOn(new BlockStateInterface(ctx), pos.x, pos.y, pos.z);
+        return canWalkOn(new BlockStateInterface(ctx), pos.x(), pos.y, pos.z());
     }
 
     static boolean canWalkOn(BlockStateInterface bsi, int x, int y, int z) {

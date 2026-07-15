@@ -37,6 +37,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.function.BiFunction;
 
 /**
@@ -185,7 +187,22 @@ public class MixinMinecraft {
         if (BaritoneAPI.getProvider().getPrimaryBaritone().getPathingBehavior().isPathing() && player != null) {
             return null;
         }
-        return instance.screen;
+        return currentScreen(instance);
+    }
+
+    @Unique
+    private static Screen currentScreen(Minecraft instance) {
+        try {
+            Method screen = instance.gui.getClass().getMethod("screen");
+            return (Screen) screen.invoke(instance.gui);
+        } catch (ReflectiveOperationException ignored) {
+            try {
+                Field screen = instance.getClass().getField("screen");
+                return (Screen) screen.get(instance);
+            } catch (ReflectiveOperationException e) {
+                return null;
+            }
+        }
     }
 
     // TODO

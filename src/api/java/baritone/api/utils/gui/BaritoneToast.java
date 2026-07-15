@@ -19,11 +19,28 @@ package baritone.api.utils.gui;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.gui.components.toasts.ToastManager;
 import net.minecraft.network.chat.Component;
+
+import java.lang.reflect.Method;
 
 public class BaritoneToast {
     private static final SystemToast.SystemToastId BARITONE_TOAST_ID = new SystemToast.SystemToastId(5000L);
     public static void addOrUpdate(Component title, Component subtitle) {
-        SystemToast.addOrUpdate(Minecraft.getInstance().getToastManager(), BARITONE_TOAST_ID, title, subtitle);
+        try {
+            SystemToast.addOrUpdate(getToastManager(), BARITONE_TOAST_ID, title, subtitle);
+        } catch (ReflectiveOperationException ignored) {
+        }
+    }
+
+    private static ToastManager getToastManager() throws ReflectiveOperationException {
+        Minecraft minecraft = Minecraft.getInstance();
+        try {
+            Method toastManager = minecraft.gui.getClass().getMethod("toastManager");
+            return (ToastManager) toastManager.invoke(minecraft.gui);
+        } catch (NoSuchMethodException ignored) {
+            Method getToastManager = minecraft.getClass().getMethod("getToastManager");
+            return (ToastManager) getToastManager.invoke(minecraft);
+        }
     }
 }
